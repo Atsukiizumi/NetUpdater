@@ -1,0 +1,64 @@
+# 版权许可（非商业使用与再分发）
+
+Copyright © 2026 Sratyk Cota. 保留所有权利。
+
+本协议是你与版权人之间关于本软件的许可协议。使用、修改或再分发本软件，即表示你接受本协议的全部条款。
+
+## 1. 定义
+
+- **本软件**：本仓库中的软件，包括源代码、编译产物、模板、文档以及与之相关的其它材料。
+- **衍生作品**：基于本软件修改而成的作品，或把本软件的全部或部分并入、集成进去的作品。
+- **再分发**：把本软件或衍生作品的副本提供给第三方，包括在公开仓库发布源代码。
+- **商业提供**：把本软件或衍生作品（或其任何部分）作为产品、服务或交付物的一部分提供给第三方并收取费用，或与其捆绑在一起销售。
+
+## 2. 授权范围
+
+在遵守本协议的前提下，任何获得本软件副本的个人或组织（以下称“你”）可以免费获得以下权利：
+
+1. **使用**：在本单位内部使用、运行本软件，包括在本单位的日常生产经营活动中使用。
+2. **修改**：修改本软件，创作衍生作品（二次开发），并在本协议允许的范围内使用它们。
+3. **再分发**：以非商业方式再分发本软件的原版或衍生作品。
+
+## 3. 条件
+
+你再分发本软件或衍生作品时，必须：
+
+1. 保留本软件中的版权声明、本协议全文和免责声明。
+2. 注明衍生作品基于本软件、说明做过哪些修改，并给出本软件的来源。
+3. 让收到副本的人同样受本协议约束：衍生作品整体必须继续按本协议提供，不得在本协议之外附加其它限制。
+
+你为衍生作品新写的部分，著作权归你；但再分发时，衍生作品整体仍须遵守本协议。
+
+## 4. 需要另行授权
+
+以下行为不在本协议的授权范围内，必须事先取得版权人的书面授权：
+
+1. 商业提供本软件或衍生作品。
+2. 销售、出租、许可或转授权本软件或衍生作品。
+3. 在再分发时收取费用。为分发介质和数据传输收取实际成本除外。
+4. 去除或隐匿本软件中的版权标识。
+
+## 5. 第三方组件
+
+本软件依赖的第三方组件，按它们各自的许可证提供，不受本协议约束。本软件调用到的商业软件需要自行购买，本软件不包含它们。
+
+## 6. 免责声明
+
+本软件按“现状”提供，不附带任何明示或默示的担保，包括但不限于对适销性、特定用途适用性和不侵权的担保。在任何情况下，版权人均不对因使用或无法使用本软件而产生的任何索赔、损害或其它责任负责。
+
+## 7. 其它
+
+- 本协议未明示授予的权利，均由版权人保留。
+- 你违反本协议时，本协议授予的权利自动终止。
+- 需要商业授权，或对本协议有疑问，请通过代码托管平台上的项目主页联系版权人。
+
+---
+
+## Summary in English
+
+This software is provided under a custom license; the Chinese text above is the authoritative version.
+
+- You may **use** the software (including internally within your organisation), **modify** it and create derivative works, and **redistribute** it or derivative works **for non-commercial purposes**.
+- When redistributing, you must keep the copyright notice, this license and the disclaimer, state that your work is derived from this software and what you changed, and provide your derivative work under this same license.
+- **Commercial provision, sale, rental or sublicensing** of the software or derivative works requires prior written permission from the copyright holder.
+- The software is provided "as is", without warranty of any kind.

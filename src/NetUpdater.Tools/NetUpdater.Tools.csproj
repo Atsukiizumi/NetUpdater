@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 命令行工具：打包、发布、维护静态清单、校验更新包、手工安装 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>NetUpdater.Tools</RootNamespace>
+    <AssemblyName>NetUpdater.Tools</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NetUpdater.Client\NetUpdater.Client.csproj" />
+    <!-- 校验包时要直接读 zip -->
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+</Project>

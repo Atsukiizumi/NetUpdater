@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    本仓库各工程共用的属性。放在仓库根目录还有一个作用：本仓库被当作子目录或子模块放进别的仓库时，
+    MSBuild 找到这一份就不再向上找宿主仓库的 Directory.Build.props。
+  -->
+  <PropertyGroup>
+    <Product>NetUpdater</Product>
+    <Version>1.0.0</Version>
+    <Authors>Sratyk Cota</Authors>
+    <Company>Sratyk Cota</Company>
+    <Copyright>Copyright © 2026 Sratyk Cota</Copyright>
+    <NeutralLanguage>zh-CN</NeutralLanguage>
+    <Deterministic>true</Deterministic>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 自检：控制台程序，逐项检查并打印 [OK] / [FAIL]，有失败时退出码为 1。不依赖测试框架。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>NetUpdater.Tests</RootNamespace>
+    <AssemblyName>NetUpdater.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NetUpdater.Client\NetUpdater.Client.csproj" />
+    <!-- 端到端检查要启动真正的更新器进程：保证它先生成，生成后拷到自检程序旁边 -->
+    <ProjectReference Include="..\..\src\NetUpdater\NetUpdater.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\NetUpdater.Tools\NetUpdater.Tools.csproj" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+  <Target Name="CopyUpdater" AfterTargets="Build">
+    <MSBuild Projects="..\..\src\NetUpdater\NetUpdater.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)" Condition="'$(DesignTimeBuild)' != 'true'">
+      <Output TaskParameter="TargetOutputs" PropertyName="_UpdaterExePath" />
+    </MSBuild>
+    <Copy SourceFiles="$(_UpdaterExePath)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'$(_UpdaterExePath)' != ''" />
+    <Copy SourceFiles="$(_UpdaterExePath).config" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'$(_UpdaterExePath)' != '' and Exists('$(_UpdaterExePath).config')" />
+  </Target>
+</Project>

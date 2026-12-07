@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    独立更新器：主程序退出后由它替换安装目录里的文件。
+    不能引用任何第三方库或其它工程：它要从 %LOCALAPPDATA% 里单独运行，
+    而且要能覆盖安装目录里的全部文件（包括它自己在安装目录里的那一份）。
+    核心（Core）的源文件在这里直接编译一遍，所以这个 exe 不依赖 NetUpdater.Client.dll。
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>NetUpdater.Updater</RootNamespace>
+    <AssemblyName>NetUpdater</AssemblyName>
+    <StartupObject>NetUpdater.Updater.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\NetUpdater.Client\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- 框架自带的压缩库：SDK 风格工程默认只带了 ZipFile 所在的 FileSystem，ZipArchive 类型在另一个程序集里 -->
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+</Project>

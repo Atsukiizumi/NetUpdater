@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    客户端库：给主程序引用。检查版本、下载并校验更新包、打包、发布、启动更新器。
+    不依赖任何第三方包，netstandard2.0，.NET Framework 4.6.2 以上和 .NET / .NET Core 都能引用。
+    核心（Core 目录）的源文件同时被更新器 exe 直接编译，所以这里不能引用带界面或平台的 API。
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>NetUpdater</RootNamespace>
+    <AssemblyName>NetUpdater.Client</AssemblyName>
+  </PropertyGroup>
+</Project>
