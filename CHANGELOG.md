@@ -6,6 +6,12 @@
 
 ## [未发布]
 
+### 变更
+
+- 客户端库 `NetUpdater.Client` 增加目标框架 net45：.NET Framework 4.5 的老程序也能引用（它们引用不了 netstandard2.0）。两个框架的产物分别输出到 `bin\<配置>\net45\` 和 `bin\<配置>\netstandard2.0\`。
+- `UpdateManager.InstallDirectory` 取默认程序目录的方式从 `AppContext.BaseDirectory` 换成 `AppDomain.CurrentDomain.BaseDirectory`（`AppContext` 在 .NET Framework 4.5 不是公开类型）。
+- 检查和下载时，更新服务器返回的错误码说成人话（版本号格式不对 400、应用停用 403、更新包被撤回 410、请求太频繁 429、服务器故障 5xx），括号里带上服务器给的 code 和说明。应用登记了但后台还没发布过完整包（404 `no_release`）单独报「还没有发布本应用的更新包」。自检增加到 188 项。
+
 ## [1.0.0] - 2026-12-07
 
 首个版本。

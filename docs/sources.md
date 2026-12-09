@@ -23,7 +23,7 @@ Source = new GinUpdateAdminSource { ServerUrl = "http://更新服务器:端口",
 
 | 接口 | 说明 |
 |---|---|
-| `GET /api/v1/app/check?app_id=&current_version=` | 检查更新，匿名访问。不带 `current_version` 时后台直接给当前最新的完整包 |
+| `GET /api/v1/app/check?app_id=&current_version=` | 检查更新，匿名访问。不带 `current_version` 时后台直接给当前最新的完整包；带的话必须是 `x.y.z` 三段式版本号 |
 | `POST /api/v1/auth/login` | `publish` 命令登录，换取 token |
 | `POST /api/v1/app/upload` | 管理员上传更新包（multipart 表单 + 文件） |
 | `POST /api/v1/agent/releases` | 推送账号（agent）的上传接口，`publish` 遇到 401 / 403 时自动改走它 |
@@ -54,7 +54,19 @@ Source = new GinUpdateAdminSource { ServerUrl = "http://更新服务器:端口",
 | `download_url` | 绝对地址，或相对服务器的路径 |
 | `notes` | 各版本的更新说明，对象数组；也可以是一个字符串。没有 `notes` 时用 `changelog` |
 
-应用没有登记时后台返回 404，正文里有 `app_not_found` 或 `app not registered`；这时 `UpdateCheckResult.AppNotRegistered` 为 `true`。
+应用没有登记时后台返回 404，正文里有 `app_not_found` 或 `app not registered`；这时 `UpdateCheckResult.AppNotRegistered` 为 `true`。应用登记了、但还没发布过完整包时也是 404（`code` 为 `no_release`），报「更新服务器上还没有发布本应用的更新包」。
+
+### 出错时怎么说
+
+检查和下载失败都不抛异常（下载失败抛的 `InvalidOperationException` 也只是一句话）。常见的情况已经说成人话，括号里带上服务器返回的 code 和说明，方便排查：
+
+| 情况 | 状态码 | 给用户看的话 |
+|---|---|---|
+| 版本号不是 `x.y.z` 三段式 | 400 | 更新服务器认为请求的参数不对（版本号要是 x.y.z 这样的三段式） |
+| 应用停用 | 403 | 更新服务器拒绝了这个请求，本应用的更新可能已经停用 |
+| 更新包被撤回 | 410 | 这个更新包已经被撤回，请重新检查更新 |
+| 同一个 IP 请求太频繁（后台按每秒 10 次、突发 20 次限流） | 429 | 检查得太频繁，更新服务器暂时拒绝了请求，稍等几秒再试 |
+| 服务器故障 | 5xx | 更新服务器出了故障 |
 
 ### 发布
 

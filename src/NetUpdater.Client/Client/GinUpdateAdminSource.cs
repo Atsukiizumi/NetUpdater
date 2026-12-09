@@ -48,9 +48,12 @@ namespace NetUpdater
                     if (!response.IsSuccessStatusCode)
                     {
                         result.AppNotRegistered = response.StatusCode == HttpStatusCode.NotFound && IsAppNotRegistered(body);
-                        result.Error = result.AppNotRegistered
-                            ? "更新服务器上没有登记本应用（应用 ID：" + appId + "）"
-                            : "更新服务器返回 " + (int)response.StatusCode + "：" + ErrorMessage(body);
+                        if (result.AppNotRegistered)
+                            result.Error = "更新服务器上没有登记本应用（应用 ID：" + appId + "）";
+                        else if (response.StatusCode == HttpStatusCode.NotFound && IsNoRelease(body))
+                            result.Error = "更新服务器上还没有发布本应用的更新包";
+                        else
+                            result.Error = HttpErrors.StatusText(response.StatusCode, body, "更新服务器上没有登记本应用，或者还没有发布更新包（应用 ID：" + appId + "）");
                     }
                     else
                     {
@@ -86,6 +89,12 @@ namespace NetUpdater
             return body != null && (body.Contains("app_not_found") || body.Contains("app not registered") || body.Contains("app_not_registered"));
         }
 
+        /// <summary>应用登记了，但后台还没给它发布过完整包：也是 404，code 是 no_release。</summary>
+        internal static bool IsNoRelease(string body)
+        {
+            return body != null && (body.Contains("no_release") || body.Contains("no full versions"));
+        }
+
         /// <summary>后台给的下载地址可能是绝对地址，也可能是相对服务器的路径。</summary>
         internal static string ResolveDownloadUrl(string server, string downloadUrl)
         {
@@ -94,19 +103,6 @@ namespace NetUpdater
             Uri baseUri;
             if (!TryWebUri(server + "/", out baseUri)) return url;
             return new Uri(baseUri, url.StartsWith("/", StringComparison.Ordinal) ? url : "/" + url).AbsoluteUri;
-        }
-
-        private static string ErrorMessage(string body)
-        {
-            try
-            {
-                JsonNode json = JsonNode.Parse(body);
-                return json.Get("error") ?? json.Get("message") ?? body;
-            }
-            catch
-            {
-                return body;
-            }
         }
 
         /// <summary>后台的答复可能是对象本身，也可能包在 data 里；两种都认。</summary>

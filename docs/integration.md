@@ -4,7 +4,7 @@
 
 ## 1. 引用客户端库（.NET 程序）
 
-适合能引用 netstandard2.0 程序集的 .NET 程序。要做三件事：
+适合 .NET Framework 4.5 以上的程序和 .NET / .NET Core 程序：库同时面向 netstandard2.0 和 net45，引用时按主程序的目标框架自动选。要做三件事：
 
 1. 引用 `NetUpdater.Client.csproj`。
 2. 把 `NetUpdater.exe` 和 `NetUpdater.exe.config` 放到主程序的输出目录，它们要随主程序一起分发。
@@ -205,3 +205,11 @@ public sealed class MySource : IUpdateSource
   <Copy SourceFiles="$(_UpdaterExePath).config" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" Condition="'$(_UpdaterExePath)' != '' and Exists('$(_UpdaterExePath).config')" />
 </Target>
 ```
+
+主程序面向的 .NET Framework 比 4.8 低（例如 4.5）时，第二条引用要加上 `SkipGetTargetFrameworkProperties`：
+
+```xml
+<ProjectReference Include="..\extern\NetUpdater\src\NetUpdater\NetUpdater.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+```
+
+MSBuild 对 ProjectReference 做框架兼容检查时不区分引不引用程序集，4.5 的工程引用 4.8 的工程会被拒绝。加上这个属性后 MSBuild 只把它编译出来，不做检查。

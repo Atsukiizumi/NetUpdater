@@ -1,12 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     客户端库：给主程序引用。检查版本、下载并校验更新包、打包、发布、启动更新器。
-    不依赖任何第三方包，netstandard2.0，.NET Framework 4.6.2 以上和 .NET / .NET Core 都能引用。
+    不依赖任何第三方包，两个目标框架：netstandard2.0（.NET Framework 4.6.2 以上和 .NET / .NET Core 引用它）
+    和 net45（.NET Framework 4.5 的老程序引用不了 netstandard2.0，引用这一份）。
     核心（Core 目录）的源文件同时被更新器 exe 直接编译，所以这里不能引用带界面或平台的 API。
   -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks>net45;netstandard2.0</TargetFrameworks>
     <RootNamespace>NetUpdater</RootNamespace>
     <AssemblyName>NetUpdater.Client</AssemblyName>
+    <!-- 两个框架的产物不能写进同一个目录，这里要带框架名（仓库根目录的 Directory.Build.props 把它关掉了） -->
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net45'">
+    <!-- SDK 风格的 .NET Framework 工程默认不带这两个框架程序集（HttpClient、ZipArchive 所在的） -->
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
 </Project>

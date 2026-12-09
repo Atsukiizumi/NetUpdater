@@ -299,6 +299,19 @@ namespace NetUpdater.Tests
                 UpdateCheckResult r5 = manager.CheckAsync().GetAwaiter().GetResult();
                 Check("服务端 500 判失败", !r5.Succeeded && !r5.AppNotRegistered && r5.Error.Contains("500") && r5.Error.Contains("boom"));
 
+                // 真实后台的三种答复：应用登记了但还没发布过完整包（404 no_release）；版本号不是 x.y.z（400）；请求太频繁（429）
+                server.Handler = request => FakeUpdateServer.Response.Error(404, "no_release", "no full versions found for this app");
+                UpdateCheckResult r5a = manager.CheckAsync().GetAwaiter().GetResult();
+                Check("应用登记了但还没发布更新包时说明原因，不算未登记", !r5a.Succeeded && !r5a.AppNotRegistered && r5a.Error == "更新服务器上还没有发布本应用的更新包", r5a.Error);
+
+                server.Handler = request => FakeUpdateServer.Response.Error(400, "invalid_version", "invalid current_version format: invalid semantic version format");
+                UpdateCheckResult r5b = manager.CheckAsync().GetAwaiter().GetResult();
+                Check("版本号格式不对时提示要三段式版本号", !r5b.Succeeded && r5b.Error.Contains("x.y.z") && r5b.Error.Contains("invalid_version"), r5b.Error);
+
+                server.Handler = request => FakeUpdateServer.Response.Error(429, "rate_limited", "too many requests");
+                UpdateCheckResult r5c = manager.CheckAsync().GetAwaiter().GetResult();
+                Check("请求太频繁被拒时提示稍后再试", !r5c.Succeeded && r5c.Error.Contains("稍等几秒") && r5c.Error.Contains("429"), r5c.Error);
+
                 server.Handler = request => FakeUpdateServer.Response.Json("{\"code\":0,\"data\":{\"decision\":\"up_to_date\",\"reason\":\"ahead\",\"target_version\":\"1.0.0\"}}");
                 UpdateCheckResult r6 = manager.CheckAsync().GetAwaiter().GetResult();
                 Check("答复包在 data 里也能解析", r6.Succeeded && !r6.Info.IsAvailable && r6.Info.ReasonText == "当前版本比更新服务器上的还新");
@@ -406,6 +419,19 @@ namespace NetUpdater.Tests
                     missingThrew = ex.Message.Contains("404");
                 }
                 Check("服务器 404 时报出状态码", missingThrew);
+
+                // 检查更新给的下载地址就是后台的 /download/releases/{id}；版本被撤回后后台返回 410
+                bool yankedThrew = false;
+                server.Handler = request => FakeUpdateServer.Response.Error(410, "release_yanked", "release yanked");
+                try
+                {
+                    manager.DownloadAsync(new UpdateInfo { TargetVersion = "9.9.8", Decision = "full", DownloadUrl = server.BaseUrl + "/download/releases/18" }, null, CancellationToken.None).GetAwaiter().GetResult();
+                }
+                catch (InvalidOperationException ex)
+                {
+                    yankedThrew = ex.Message.Contains("撤回") && ex.Message.Contains("410");
+                }
+                Check("更新包被撤回（410）时说明原因且不留残包", yankedThrew && Directory.GetFiles(manager.DownloadDirectory, "*.part").Length == 0);
             }
         }
 

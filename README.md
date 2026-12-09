@@ -2,16 +2,16 @@
 
 给 Windows 桌面程序用的自动更新组件：主程序检查版本、下载更新包，独立的更新器在主程序退出后替换文件，再重新启动主程序。替换前先备份，任何一步失败自动恢复，用户数据和用户改过的文件不碰。
 
-**English** — An auto-update component for Windows desktop apps: a client library (check, download, verify), a standalone updater exe that swaps the files after the host program exits (backup, rollback, restart), command-line tools for packaging and publishing, and a 184-check self-test. Updates come from an HTTP API (tested with a Gin Update Admin style backend) or from a static manifest file on any web server or shared folder, so no server-side code is required. .NET Framework 4.8 (updater exe) and netstandard2.0 (library), no third-party dependencies. The documentation is in Chinese. Licensed under a custom non-commercial license, see [LICENSE](LICENSE).
+**English** — An auto-update component for Windows desktop apps: a client library (check, download, verify), a standalone updater exe that swaps the files after the host program exits (backup, rollback, restart), command-line tools for packaging and publishing, and a 188-check self-test. Updates come from an HTTP API (tested with a Gin Update Admin style backend) or from a static manifest file on any web server or shared folder, so no server-side code is required. .NET Framework 4.8 (updater exe), netstandard2.0 and .NET Framework 4.5 (library), no third-party dependencies. The documentation is in Chinese. Licensed under a custom non-commercial license, see [LICENSE](LICENSE).
 
 ## 组成
 
 | 工程 | 产物 | 作用 |
 |---|---|---|
-| `src/NetUpdater.Client` | `NetUpdater.Client.dll`（netstandard2.0） | 客户端库：检查版本、下载并校验、打包、发布、启动更新器。不依赖任何第三方包 |
+| `src/NetUpdater.Client` | `NetUpdater.Client.dll`（netstandard2.0 / net45） | 客户端库：检查版本、下载并校验、打包、发布、启动更新器。不依赖任何第三方包 |
 | `src/NetUpdater` | `NetUpdater.exe`（.NET Framework 4.8） | 独立更新器：单个 exe，不依赖任何 dll。等主程序退出后替换文件，再重新启动主程序 |
 | `src/NetUpdater.Tools` | `NetUpdater.Tools.exe` | 命令行工具：`pack` 打包、`publish` 发布、`manifest` 维护静态清单、`verify` 校验更新包、`apply` 手工安装 |
-| `tests/NetUpdater.Tests` | `NetUpdater.Tests.exe` | 自检，184 项检查，不依赖测试框架 |
+| `tests/NetUpdater.Tests` | `NetUpdater.Tests.exe` | 自检，188 项检查，不依赖测试框架 |
 
 ## 特点
 
@@ -109,7 +109,7 @@ tests\NetUpdater.Tests\bin\Release\NetUpdater.Tests.exe
 
 ## 已知限制
 
-- 只支持 Windows。目前只在 Windows + .NET Framework 4.8 上测试过；客户端库的目标框架是 netstandard2.0，理论上 .NET Core 2.0 以上的 Windows 程序也能引用，但没有实测。
+- 只支持 Windows。目前只在 Windows + .NET Framework 4.8 上测试过；客户端库的目标框架是 netstandard2.0 和 net45（net45 那一份给 .NET Framework 4.5 的老程序引用，同样只在 4.8 的运行时上测过），理论上 .NET Core 2.0 以上的 Windows 程序也能引用 netstandard2.0 那一份，但没有实测。
 - 更新器是 .NET Framework 4.8 程序，目标机器要装有 .NET Framework 4.8（Windows 10 1903 及以后的系统自带）。
 - 没有签名机制：更新包的完整性靠 SHA256，而哈希来自更新源。更新源和包在同一个地方时，那里被攻破就防不住。
 - 程序目录需要管理员权限才能写时，更新器会请求提权，更新后重新启动的主程序也带着管理员权限。

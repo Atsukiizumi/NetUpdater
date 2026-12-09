@@ -32,7 +32,8 @@ namespace NetUpdater
         /// <summary>程序目录（绝对路径）。</summary>
         public string InstallDirectory
         {
-            get { return UpdateApplyEngine.NormalizeDirectory(Options.InstallDirectory ?? AppContext.BaseDirectory); }
+            // 不用 AppContext.BaseDirectory：它在 .NET Framework 4.5 里不是公开类型（4.6 才公开）
+            get { return UpdateApplyEngine.NormalizeDirectory(Options.InstallDirectory ?? AppDomain.CurrentDomain.BaseDirectory); }
         }
 
         /// <summary>更新器的暂存、下载和备份目录。</summary>
@@ -154,7 +155,11 @@ namespace NetUpdater
                 {
                     if (!response.IsSuccessStatusCode)
                     {
-                        throw new InvalidOperationException("下载失败，服务器返回 " + (int)response.StatusCode);
+                        // 撤回（410）、应用停用（403）这些原因服务器写在错误正文里，读出来告诉用户
+                        string body;
+                        try { body = await response.Content.ReadAsStringAsync().ConfigureAwait(false); }
+                        catch { body = null; }
+                        throw new InvalidOperationException("下载失败：" + HttpErrors.StatusText(response.StatusCode, body, "更新服务器上找不到这个更新包（可能已被撤回），请重新检查更新"));
                     }
                     long? contentLength = response.Content.Headers.ContentLength;
                     using (Stream input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
